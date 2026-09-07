@@ -44,7 +44,8 @@ class SavedLocoRepositoryImpl(
             savedLocoService.getLocos().map { loco ->
                loco.copy(
                   imageUrl = "${backendUrl}trains/${loco.backendId!!}/image",
-                  normalizedName = loco.name.lowercase().normalize()
+                  normalizedName = loco.name.lowercase().normalize(),
+                  functions = loco.functions.distinctBy { it.functionNumber }
                )
             }
          )
