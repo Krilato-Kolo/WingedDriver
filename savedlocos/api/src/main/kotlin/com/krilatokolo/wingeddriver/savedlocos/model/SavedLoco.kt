@@ -12,6 +12,7 @@ data class SavedLoco(
    val imageUrl: String? = null,
    val name: String = "",
    val normalizedName: String = "",
+   val description: String = "",
 ) {
    @JsonClass(generateAdapter = true)
    data class Function(

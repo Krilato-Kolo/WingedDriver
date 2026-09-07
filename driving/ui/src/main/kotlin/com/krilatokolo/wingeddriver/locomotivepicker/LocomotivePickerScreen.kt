@@ -1,8 +1,10 @@
 package com.krilatokolo.wingeddriver.locomotivepicker
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,22 +16,30 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withCompositionLocal
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.krilatokolo.wingeddriver.driving.ui.R
 import com.krilatokolo.wingeddriver.navigation.keys.base.LocomotivePickerScreenKey
 import com.krilatokolo.wingeddriver.savedlocos.model.SavedLoco
 import com.krilatokolo.wingeddriver.ui.debugging.PreviewTheme
@@ -45,6 +55,8 @@ class LocomotivePickerScreen(
 ) : Screen<LocomotivePickerScreenKey>() {
    @Composable
    override fun Content(key: LocomotivePickerScreenKey) {
+      var descriptionShown by remember { mutableStateOf<SavedLoco?>(null) }
+
       LocomotivePickerScreenContent(
          viewModel.uiState.collectAsStateWithLifecycle().value,
          viewModel::setFilter,
@@ -55,8 +67,19 @@ class LocomotivePickerScreen(
          {
             viewModel.selectLoco(it)
             navigator.goBack()
-         }
+         },
+         { descriptionShown = it }
       )
+
+      if (descriptionShown != null) {
+         AlertDialog(
+            onDismissRequest = { descriptionShown = null },
+            dismissButton = { TextButton(onClick = { descriptionShown = null }) { Text(stringResource(R.string.ok)) } },
+            title = { Text(descriptionShown?.name.orEmpty()) },
+            text = { Text(descriptionShown?.description.orEmpty()) },
+            confirmButton = {},
+         )
+      }
    }
 }
 
@@ -66,6 +89,7 @@ private fun LocomotivePickerScreenContent(
    setFilter: (String) -> Unit,
    selectLoco: (String) -> Unit,
    selectLocoGw: (SavedLoco) -> Unit,
+   showDescription: (SavedLoco) -> Unit,
 ) {
    Column(
       Modifier
@@ -99,31 +123,36 @@ private fun LocomotivePickerScreenContent(
          modifier = Modifier.weight(1f)
       ) {
          items(locos) { loco ->
-            Button(
-               onClick = { selectLocoGw(loco) },
-               modifier = Modifier.padding(0.dp),
-               shape = RectangleShape,
-               contentPadding = PaddingValues(1.dp)
+            Box(
+               modifier = Modifier
+                  .combinedClickable(
+                     onClick = { selectLocoGw(loco) },
+                     onLongClick = { showDescription(loco) },
+                  )
+                  .background(MaterialTheme.colorScheme.primary)
+                  .padding(1.dp),
             ) {
-               Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                  if (loco.imageUrl != null) {
-                     AsyncImage(
-                        loco.imageUrl, contentDescription = null,
-                        modifier = Modifier
-                           .padding(bottom = 4.dp)
-                           .fillMaxWidth()
-                           .aspectRatio(IMAGE_ASPECT_RATIO)
-                     )
-                  } else {
-                     Spacer(
-                        Modifier
-                           .padding(bottom = 4.dp)
-                           .fillMaxWidth()
-                           .aspectRatio(IMAGE_ASPECT_RATIO)
-                     )
-                  }
+               withCompositionLocal(LocalContentColor provides MaterialTheme.colorScheme.onPrimary) {
+                  Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                     if (loco.imageUrl != null) {
+                        AsyncImage(
+                           loco.imageUrl, contentDescription = null,
+                           modifier = Modifier
+                              .padding(bottom = 4.dp)
+                              .fillMaxWidth()
+                              .aspectRatio(IMAGE_ASPECT_RATIO)
+                        )
+                     } else {
+                        Spacer(
+                           Modifier
+                              .padding(bottom = 4.dp)
+                              .fillMaxWidth()
+                              .aspectRatio(IMAGE_ASPECT_RATIO)
+                        )
+                     }
 
-                  Text(loco.name)
+                     Text(loco.name)
+                  }
                }
             }
          }
@@ -145,6 +174,7 @@ private fun LocomotivePickerScreenPreview() {
          List(50) {
             SavedLoco(it + 100, name = (it + 100).toString(), imageUrl = it.takeIf { it % 5 != 0 }?.toString())
          },
+         {},
          {},
          {},
          {},
