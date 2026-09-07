@@ -69,7 +69,11 @@ class DrivingScreenViewModel(
             invertDirection = preferences.get(invertDirectionPreference) == true
             if (activeLoco != null) {
                DrivingState(
-                  savedLoco ?: SavedLoco(activeLoco.id, createDefaultFunctions(), name = activeLoco.id.toString()),
+                  savedLoco?.withDefaultFunctionsIfNecessary() ?: SavedLoco(
+                     activeLoco.id,
+                     createDefaultFunctions(),
+                     name = activeLoco.id.toString()
+                  ),
                   activeLoco.speed,
                   activeLoco.maxSpeed,
                   activeLoco.forward.possiblyInvert(),
@@ -125,6 +129,14 @@ internal fun createDefaultFunctions(): List<SavedLoco.Function> {
    return List(TOTAL_DEFAULT_LOCO_FUNCTIONS) { index ->
       SavedLoco.Function(index, "F$index")
    }
+}
+
+private fun List<SavedLoco.Function>.isBlankFunctionList(): Boolean {
+   return isEmpty() || (size == 1 && first().let { it.functionName == "Function 1" && it.functionImage == "" })
+}
+
+private fun SavedLoco.withDefaultFunctionsIfNecessary(): SavedLoco {
+   return if (functions.isBlankFunctionList()) copy(functions = createDefaultFunctions()) else this
 }
 
 data class DrivingState(
