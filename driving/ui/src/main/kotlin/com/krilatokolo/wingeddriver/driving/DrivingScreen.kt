@@ -281,8 +281,16 @@ private fun DrivingContentPortrait(
       }
 
       Button(onClick = openLocomotivePicker) {
+         val locoName = state.activeLoco?.let {
+            if (it.name != it.address.toString()) {
+               "${it.name} (${it.address})"
+            } else {
+               it.name
+            }
+         }
+
          Text(
-            state.activeLoco?.name ?: stringResource(R.string.select_train),
+            locoName ?: stringResource(R.string.select_train),
             Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center
          )
@@ -404,8 +412,15 @@ private fun DrivingContentLandscape(
       }
 
       Button(onClick = openLocomotivePicker) {
+         val locoName = state.activeLoco?.let {
+            if (it.name != it.address.toString()) {
+               "${it.name} (${it.address})"
+            } else {
+               it.name
+            }
+         }
          Text(
-            state.activeLoco?.name.orEmpty(),
+            locoName ?: stringResource(R.string.select_train),
             Modifier
                .fillMaxHeight()
                .wrapContentHeight(),
