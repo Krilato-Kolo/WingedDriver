@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -423,7 +424,8 @@ private fun DrivingContentLandscape(
             locoName ?: stringResource(R.string.select_train),
             Modifier
                .fillMaxHeight()
-               .wrapContentHeight(),
+               .wrapContentHeight()
+               .widthIn(max = 48.dp),
             textAlign = TextAlign.Center,
          )
       }
