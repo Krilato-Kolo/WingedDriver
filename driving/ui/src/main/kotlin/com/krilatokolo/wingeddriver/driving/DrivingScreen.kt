@@ -514,8 +514,15 @@ private fun LazyGridScope.locoFunctions(
          shapes = ToggleButtonShapes(RectangleShape, RectangleShape, RectangleShape)
       ) {
          Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            // Placeholder icon
-            // Spacer(Modifier.size(60.dp).background(Color.Green).padding(bottom = 4.dp))
+            val icon = getFunctionIcon(function.functionImage)
+
+            if (icon != 0) {
+               Icon(
+                  painterResource(icon),
+                  modifier = Modifier.size(48.dp),
+                  contentDescription = null,
+               )
+            }
 
             Text(function.functionName, autoSize = TextAutoSize.StepBased(stepSize = 2.5.sp), maxLines = 1)
          }
