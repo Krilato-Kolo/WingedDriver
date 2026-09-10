@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_z21_conflict">Konflikt z Z21 aplikacijo. Podrsaj aplikacijo stran iz seznama aplikacij ter poskusi znova.</string>
+</resources>

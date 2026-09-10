@@ -17,10 +17,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import si.inova.kotlinova.core.flow.collectInto
+import si.inova.kotlinova.core.outcome.CauseException
 import si.inova.kotlinova.core.outcome.CoroutineResourceManager
+import si.inova.kotlinova.core.outcome.Outcome
+import si.inova.kotlinova.core.reporting.ErrorReporter
 import si.inova.kotlinova.navigation.services.ContributesScopedService
 import si.inova.kotlinova.navigation.services.SingleScreenViewModel
+import kotlin.coroutines.cancellation.CancellationException
 
 @Stable
 @Inject
@@ -32,15 +37,18 @@ class DrivingScreenViewModel(
    private val preferenceStore: DataStore<Preferences>,
    private val localWifiConnection: LocalWifiConnection,
    private val savedLocoRepository: SavedLocoRepository,
+   private val errorReporter: ErrorReporter,
 ) : SingleScreenViewModel<DrivingScreenKey>(resources.scope) {
    private val _uiState = MutableStateFlow<DrivingState>(DrivingState())
    val uiState: StateFlow<DrivingState>
       get() = _uiState
 
+   val errors = MutableStateFlow<Outcome<Unit>>(Outcome.Success(Unit))
+
    private var invertDirection: Boolean = false
 
    override fun onServiceRegistered() {
-      resources.launchWithExceptionReporting {
+      launchAndCollectErrors {
          withDefault {
             activityStartedRepository.activityStarted.collect {
                if (it) {
@@ -52,7 +60,7 @@ class DrivingScreenViewModel(
          }
       }
 
-      resources.launchWithExceptionReporting {
+      launchAndCollectErrors {
          val locoFlow = drivingController.activeLoco.flatMapLatest { activeLoco ->
             val savedLoco = activeLoco?.backendId?.let { id ->
                savedLocoRepository.getLoco(id).map { it.data }
@@ -121,6 +129,28 @@ class DrivingScreenViewModel(
          !this
       } else {
          this
+      }
+   }
+
+   /**
+    * Launch a coroutine and report any exceptions that happen in that scope to the [reportService]
+    */
+   private fun launchAndCollectErrors(
+      block: suspend () -> Unit,
+   ) {
+      coroutineScope.launch {
+         try {
+            block()
+         } catch (e: CancellationException) {
+            throw e
+         } catch (e: CauseException) {
+            if (!e.isProgrammersFault) {
+               errors.value = Outcome.Error(e)
+            }
+            errorReporter.report(e)
+         } catch (e: Throwable) {
+            errorReporter.report(e)
+         }
       }
    }
 }

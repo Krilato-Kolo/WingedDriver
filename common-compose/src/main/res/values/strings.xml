@@ -5,4 +5,5 @@
     <string name="error_unknown">Something went wrong</string>
     <string name="ok">OK</string>
     <string name="error">Error</string>
+    <string name="error_z21_conflict">Conflict with the Z21 app. Please swipe away the Z21 from recent apps and retry.</string>
 </resources>

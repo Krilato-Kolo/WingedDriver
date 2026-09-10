@@ -81,6 +81,7 @@ import com.krilatokolo.wingeddriver.navigation.keys.DrivingScreenKey
 import com.krilatokolo.wingeddriver.navigation.keys.ToolsScreenKey
 import com.krilatokolo.wingeddriver.navigation.keys.base.LocomotivePickerScreenKey
 import com.krilatokolo.wingeddriver.savedlocos.model.SavedLoco
+import com.krilatokolo.wingeddriver.ui.components.ErrorAlertDialog
 import com.krilatokolo.wingeddriver.ui.debugging.FullScreenPreviews
 import com.krilatokolo.wingeddriver.ui.debugging.PreviewTheme
 import kotlinx.coroutines.currentCoroutineContext
@@ -109,8 +110,11 @@ class DrivingScreen(
    @Composable
    override fun Content(key: DrivingScreenKey) {
       val state = viewModel.uiState.collectAsState()
+      val errorState = viewModel.errors.collectAsState()
 
       var selectedSubscreen by remember { mutableStateOf(SubScreen.FUNCTIONS) }
+
+      ErrorAlertDialog(errorState.value)
 
       val subscreen = remember {
          movableContentOf { portrait: Boolean ->

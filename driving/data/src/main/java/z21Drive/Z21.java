@@ -1,18 +1,41 @@
 package z21Drive;
 
 import android.net.Network;
+
+import com.krilatokolo.wingeddriver.common.exceptions.Z21AppConflictException;
+
 import org.jetbrains.annotations.Nullable;
-import z21Drive.actions.Z21Action;
-import z21Drive.actions.Z21ActionLanLogoff;
-import z21Drive.broadcasts.*;
-import z21Drive.responses.*;
 
 import java.io.IOException;
-import java.net.*;
+import java.net.BindException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Logger;
+
+import z21Drive.actions.Z21Action;
+import z21Drive.actions.Z21ActionLanLogoff;
+import z21Drive.broadcasts.BroadcastTypes;
+import z21Drive.broadcasts.Z21Broadcast;
+import z21Drive.broadcasts.Z21BroadcastLanXLocoInfo;
+import z21Drive.broadcasts.Z21BroadcastLanXProgrammingMode;
+import z21Drive.broadcasts.Z21BroadcastLanXShortCircuit;
+import z21Drive.broadcasts.Z21BroadcastLanXTrackPowerOff;
+import z21Drive.broadcasts.Z21BroadcastLanXTrackPowerOn;
+import z21Drive.broadcasts.Z21BroadcastLanXUnknownCommand;
+import z21Drive.broadcasts.Z21BroadcastListener;
+import z21Drive.responses.ResponseTypes;
+import z21Drive.responses.Z21Response;
+import z21Drive.responses.Z21ResponseGetSerialNumber;
+import z21Drive.responses.Z21ResponseLanXCVNACK;
+import z21Drive.responses.Z21ResponseLanXCVResult;
+import z21Drive.responses.Z21ResponseLanXGetFirmwareVersion;
+import z21Drive.responses.Z21ResponseListener;
+import z21Drive.responses.Z21ResponseRailcomDatachanged;
 
 /**
  * Main class in this library which represents Z21 and handles all communication with it.
@@ -158,7 +181,7 @@ public class Z21 implements Runnable {
             broadcastListeners.remove(listener);
     }
 
-    public void start(@Nullable Network network, @Nullable InetAddress inetAddress) {
+    public void start(@Nullable Network network, @Nullable InetAddress inetAddress) throws Z21AppConflictException {
         exit = false;
 
         listenerThread = new Thread(this);
@@ -170,8 +193,8 @@ public class Z21 implements Runnable {
             } else {
                 socket.bind(new InetSocketAddress(port));
             }
-        } catch (SocketException e) {
-            throw new RuntimeException(e);
+        } catch (BindException e) {
+            throw new Z21AppConflictException(e);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -190,6 +213,7 @@ public class Z21 implements Runnable {
             sendActionToZ21(new Z21ActionLanLogoff());
             socket.close();
             listenerThread.interrupt();
+            socket = null;
         }
     }
 

@@ -3,6 +3,7 @@ package com.krilatokolo.wingeddriver.ui.errors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.krilatokolo.wingeddriver.common.exceptions.RawPrintException
+import com.krilatokolo.wingeddriver.common.exceptions.Z21AppConflictException
 import com.krilatokolo.wingeddriver.ui.R
 import si.inova.kotlinova.core.exceptions.NoNetworkException
 import si.inova.kotlinova.core.outcome.CauseException
@@ -29,6 +30,8 @@ fun CauseException.commonUserFriendlyMessage(
             R.string.error_no_network
          }
       )
+
+      is Z21AppConflictException -> stringResource(R.string.error_z21_conflict)
 
       else -> {
          stringResource(R.string.error_unknown)
