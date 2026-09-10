@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="invert_direction">Obrni smer</string>
+    <string name="show_keyboard">Pokaži tipkovnico ob izbiri vlaka</string>
     <string name="winged_driver_version">Krilati Voznik verzija %1$s</string>
 </resources>

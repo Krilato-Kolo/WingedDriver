@@ -30,6 +30,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.krilatokolo.wingeddriver.navigation.keys.ToolsScreenKey
 import com.krilatokolo.wingeddriver.tools.invertDirectionPreference
+import com.krilatokolo.wingeddriver.tools.showKeyboardPreference
 import com.krilatokolo.wingeddriver.ui.components.ProgressErrorSuccessScaffold
 import com.krilatokolo.wingeddriver.ui.debugging.FullScreenPreviews
 import com.krilatokolo.wingeddriver.ui.debugging.PreviewTheme
@@ -95,6 +96,16 @@ private fun ToolsScreenContent(
                   updatePreference(invertDirectionPreference, it)
                },
                title = { Text(stringResource(R.string.invert_direction)) },
+            )
+         }
+
+         item(span = { GridItemSpan(maxLineSpan) }) {
+            SwitchPreference(
+               state.preferences[showKeyboardPreference] != false,
+               onValueChange = {
+                  updatePreference(showKeyboardPreference, it)
+               },
+               title = { Text(stringResource(R.string.show_keyboard)) },
             )
          }
 

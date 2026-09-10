@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="invert_direction">Invert direction</string>
+    <string name="show_keyboard">Pop up keyboard on train selection</string>
     <string name="winged_driver_version">Winged Driver version %1$s</string>
 </resources>

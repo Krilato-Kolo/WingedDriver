@@ -42,6 +42,7 @@ import coil3.compose.AsyncImage
 import com.krilatokolo.wingeddriver.driving.ui.R
 import com.krilatokolo.wingeddriver.navigation.keys.base.LocomotivePickerScreenKey
 import com.krilatokolo.wingeddriver.savedlocos.model.SavedLoco
+import com.krilatokolo.wingeddriver.ui.components.ProgressErrorSuccessScaffold
 import com.krilatokolo.wingeddriver.ui.debugging.PreviewTheme
 import si.inova.kotlinova.navigation.instructions.goBack
 import si.inova.kotlinova.navigation.navigator.Navigator
@@ -57,19 +58,23 @@ class LocomotivePickerScreen(
    override fun Content(key: LocomotivePickerScreenKey) {
       var descriptionShown by remember { mutableStateOf<SavedLoco?>(null) }
 
-      LocomotivePickerScreenContent(
-         viewModel.uiState.collectAsStateWithLifecycle().value,
-         viewModel::setFilter,
-         {
-            viewModel.selectLoco(it)
-            navigator.goBack()
-         },
-         {
-            viewModel.selectLoco(it)
-            navigator.goBack()
-         },
-         { descriptionShown = it }
-      )
+      ProgressErrorSuccessScaffold(
+         viewModel.uiState.collectAsStateWithLifecycle()::value
+      ) { state ->
+         LocomotivePickerScreenContent(
+            state,
+            viewModel::setFilter,
+            {
+               viewModel.selectLoco(it)
+               navigator.goBack()
+            },
+            {
+               viewModel.selectLoco(it)
+               navigator.goBack()
+            },
+            { descriptionShown = it }
+         )
+      }
 
       if (descriptionShown != null) {
          AlertDialog(
@@ -85,7 +90,7 @@ class LocomotivePickerScreen(
 
 @Composable
 private fun LocomotivePickerScreenContent(
-   locos: List<SavedLoco>,
+   state: LocomotivePickerState,
    setFilter: (String) -> Unit,
    selectLoco: (String) -> Unit,
    selectLocoGw: (SavedLoco) -> Unit,
@@ -122,7 +127,7 @@ private fun LocomotivePickerScreenContent(
          horizontalArrangement = Arrangement.spacedBy(8.dp),
          modifier = Modifier.weight(1f)
       ) {
-         items(locos) { loco ->
+         items(state.locos) { loco ->
             Box(
                modifier = Modifier
                   .combinedClickable(
@@ -159,7 +164,9 @@ private fun LocomotivePickerScreenContent(
       }
 
       LaunchedEffect(Unit) {
-         focusRequester.requestFocus()
+         if (state.popupKeyboard) {
+            focusRequester.requestFocus()
+         }
       }
    }
 }
@@ -171,9 +178,12 @@ private const val IMAGE_ASPECT_RATIO = 5f / 2f
 private fun LocomotivePickerScreenPreview() {
    PreviewTheme {
       LocomotivePickerScreenContent(
-         List(50) {
-            SavedLoco(it + 100, name = (it + 100).toString(), imageUrl = it.takeIf { it % 5 != 0 }?.toString())
-         },
+         LocomotivePickerState(
+            List(50) {
+               SavedLoco(it + 100, name = (it + 100).toString(), imageUrl = it.takeIf { it % 5 != 0 }?.toString())
+            },
+            true
+         ),
          {},
          {},
          {},
