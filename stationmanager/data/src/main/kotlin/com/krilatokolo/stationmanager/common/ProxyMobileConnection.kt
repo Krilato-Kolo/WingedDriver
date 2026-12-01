@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.krilatokolo.stationmanager.phoneconnection.MobileConnection
+import com.krilatokolo.stationmanager.phoneconnection.TrainClock
 import com.krilatokolo.stationmanager.phoneconnection.TrainSchedule
 import com.krilatokolo.wingeddriver.wifi.LocalWifiConnection
 import dev.zacsweers.metro.AppScope
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.isActive
+import kotlinx.datetime.LocalTime
 import kotlinx.rpc.krpc.ktor.client.installKrpc
 import kotlinx.rpc.krpc.ktor.client.rpc
 import kotlinx.rpc.krpc.ktor.client.rpcConfig
@@ -108,6 +110,10 @@ class ProxyMobileConnection(
 
    override suspend fun ping() {
       serviceFlow.first()?.ping()
+   }
+
+   override fun getClock(): Flow<TrainClock> = flowWithRetry {
+      it?.getClock() ?: flowOf(TrainClock.FastPaused(LocalTime(0, 0)))
    }
 
    private inline fun <T> flowWithRetry(crossinline block: (MobileConnection?) -> Flow<T>): Flow<T> {

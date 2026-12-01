@@ -72,9 +72,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.getSystemService
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.krilatokolo.wingeddriver.GamepadListener
 import com.krilatokolo.wingeddriver.controller.ControllerPacket
+import com.krilatokolo.wingeddriver.driving.components.ClockDisplay
 import com.krilatokolo.wingeddriver.driving.ui.R
 import com.krilatokolo.wingeddriver.navigation.ScheduleSubscreenKey
 import com.krilatokolo.wingeddriver.navigation.keys.DrivingScreenKey
@@ -84,16 +84,10 @@ import com.krilatokolo.wingeddriver.savedlocos.model.SavedLoco
 import com.krilatokolo.wingeddriver.ui.components.ErrorAlertDialog
 import com.krilatokolo.wingeddriver.ui.debugging.FullScreenPreviews
 import com.krilatokolo.wingeddriver.ui.debugging.PreviewTheme
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.isActive
 import si.inova.kotlinova.navigation.instructions.navigateTo
 import si.inova.kotlinova.navigation.navigator.Navigator
 import si.inova.kotlinova.navigation.screens.InjectNavigationScreen
 import si.inova.kotlinova.navigation.screens.Screen
-import java.text.SimpleDateFormat
-import java.util.Date
 import kotlin.math.absoluteValue
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -254,7 +248,7 @@ private fun DrivingContentPortrait(
 
          val subscreenUpdated by rememberUpdatedState(subScreen)
 
-         Clock(
+         state.clock.ClockDisplay(
             Modifier.clickable(
                onClick = {
                   if (subscreenUpdated == SubScreen.FUNCTIONS) {
@@ -437,7 +431,7 @@ private fun DrivingContentLandscape(
       Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
          val subscreenUpdated by rememberUpdatedState(subScreen)
 
-         Clock(
+         state.clock.ClockDisplay(
             Modifier
                .clickable(
                   onClick = {
@@ -796,27 +790,6 @@ private fun GamepadControl(
       }
    )
 }
-
-@Composable
-private fun Clock(modifier: Modifier = Modifier) {
-   val dateFlow = remember {
-      flow {
-         while (currentCoroutineContext().isActive) {
-            val now = Date()
-            emit(now)
-            val timeToNext = SEOCNDS_IN_MC - (now.time % SEOCNDS_IN_MC)
-            delay(timeToNext)
-         }
-      }
-   }
-
-   val clock = dateFlow.collectAsStateWithLifecycle(Date()).value
-
-   Text(TIME_FORMAT.format(clock.time), modifier, fontSize = 24.sp)
-}
-
-private const val SEOCNDS_IN_MC = 1000
-private val TIME_FORMAT = SimpleDateFormat("HH:mm:ss")
 
 private fun square(a: Float): Float = a * a
 

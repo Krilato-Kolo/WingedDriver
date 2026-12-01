@@ -3,6 +3,8 @@ package com.krilatokolo.wingeddriver.driving
 import androidx.compose.runtime.Stable
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import com.krilatokolo.stationmanager.phoneconnection.MobileConnection
+import com.krilatokolo.stationmanager.phoneconnection.TrainClock
 import com.krilatokolo.wingeddriver.common.ActivityStartedRepository
 import com.krilatokolo.wingeddriver.navigation.keys.DrivingScreenKey
 import com.krilatokolo.wingeddriver.savedlocos.SavedLocoRepository
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalTime
 import si.inova.kotlinova.core.flow.collectInto
 import si.inova.kotlinova.core.outcome.CauseException
 import si.inova.kotlinova.core.outcome.CoroutineResourceManager
@@ -38,6 +41,7 @@ class DrivingScreenViewModel(
    private val localWifiConnection: LocalWifiConnection,
    private val savedLocoRepository: SavedLocoRepository,
    private val errorReporter: ErrorReporter,
+   private val mobileConnection: MobileConnection,
 ) : SingleScreenViewModel<DrivingScreenKey>(resources.scope) {
    private val _uiState = MutableStateFlow<DrivingState>(DrivingState())
    val uiState: StateFlow<DrivingState>
@@ -73,7 +77,8 @@ class DrivingScreenViewModel(
             preferenceStore.data,
             drivingController.trackState,
             locoFlow,
-         ) { preferences, trackState, (activeLoco, savedLoco) ->
+            mobileConnection.getClock(),
+         ) { preferences, trackState, (activeLoco, savedLoco), clock ->
             invertDirection = preferences.get(invertDirectionPreference) == true
             if (activeLoco != null) {
                DrivingState(
@@ -88,9 +93,10 @@ class DrivingScreenViewModel(
                   trackState.connected,
                   trackState.powerOn,
                   activeLoco.activeFunctions,
+                  clock,
                )
             } else {
-               DrivingState(connected = trackState.connected, trackPoweredOn = trackState.powerOn)
+               DrivingState(connected = trackState.connected, trackPoweredOn = trackState.powerOn, clock = clock)
             }
          }
 
@@ -177,6 +183,7 @@ data class DrivingState(
    val connected: Boolean = false,
    val trackPoweredOn: Boolean = true,
    val activeFunctions: List<Int> = emptyList(),
+   val clock: TrainClock = TrainClock.FastPaused(LocalTime(0, 0)),
 )
 
 private const val TOTAL_DEFAULT_LOCO_FUNCTIONS = 28
