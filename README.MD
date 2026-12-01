@@ -18,11 +18,8 @@ Trains can also be controlled via USB or bluetooth Controller / gamepad.
 
 Mappings:
 
-* Left trigger = Move backwards. Press trigger harder for more speed.
-* Right trigger = Move forwards. Press trigger harder for more speed.
-* A = When holding A, trigger inputs are ignored
-    * With this you can start holding one of the triggers, start holding A and then
-      depress the trigger - train will continue at the same speed.
+* Left trigger = Decrease speed. Press trigger harder for more deceleration. Releasing does nothing.
+* Right trigger = Increase speed. Press trigger harder for more acceleration. Releasing does nothing.
 * Left bumper = decrease the train speed (can hold)
 * Right bumper = increase the train speed (can hold)
 * Start / Plus / Play / Menu = Stop the train
@@ -32,6 +29,7 @@ Mappings:
 * X = Toggle loco function F0
 * Y = Toggle loco function F1
 * B = Toggle loco function F2
+* A = Toggle loco function F3
 
 # Credits
 

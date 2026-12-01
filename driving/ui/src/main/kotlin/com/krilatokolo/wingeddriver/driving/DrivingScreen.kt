@@ -52,6 +52,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -695,7 +696,7 @@ private fun SpeedText(
 }
 
 @Composable
-@Suppress("CyclomaticComplexMethod") // It's just a huge when statement
+@Suppress("CyclomaticComplexMethod", "MagicNumber") // It's just a huge when statement, magic controller thresholds
 private fun GamepadControl(
    setSpeed: (Float) -> Unit,
    updatedState: () -> DrivingState,
@@ -703,50 +704,46 @@ private fun GamepadControl(
    emergencyStop: () -> Unit,
    toggleFunction: (Int, Boolean) -> Unit,
 ) {
-   var triggerActive by remember { mutableStateOf(false) }
-   var aPressed by remember { mutableStateOf(false) }
+   var leftTriggerStartValue by remember { mutableFloatStateOf(-1f) }
+   var rightTriggerStartValue by remember { mutableFloatStateOf(-1f) }
 
    GamepadListener(
       onLeftTriggerUpdate = {
          if (it > 0.01f) {
-            triggerActive = true
-            if (!aPressed) {
-               setSpeed(it * it)
-               setDirection(false)
+            if (leftTriggerStartValue < 0) {
+               leftTriggerStartValue = updatedState().speed
             }
-         } else if (triggerActive) {
-            triggerActive = false
-            if (!aPressed) {
-               setSpeed(0f)
+
+            val targetSpeed = leftTriggerStartValue - it * it * leftTriggerStartValue
+            if (targetSpeed < updatedState().speed) {
+               setSpeed(targetSpeed)
             }
+         } else {
+            leftTriggerStartValue = -1f
          }
       },
       onRightTriggerUpdate = {
          if (it > 0.01f) {
-            triggerActive = true
-            if (!aPressed) {
-               setSpeed(it * it)
-               setDirection(true)
+            if (rightTriggerStartValue < 0) {
+               rightTriggerStartValue = updatedState().speed
             }
-         } else if (triggerActive) {
-            triggerActive = false
-            if (!aPressed) {
-               setSpeed(0f)
+
+            val targetSpeed = rightTriggerStartValue + it * it * (1 - rightTriggerStartValue)
+            if (targetSpeed > updatedState().speed) {
+               setSpeed(targetSpeed)
             }
+         } else {
+            rightTriggerStartValue = -1f
          }
       },
       onButtonPressed = {
          when (it) {
-            ControllerPacket.A_FLAG -> {
-               aPressed = true
-            }
-
             ControllerPacket.RB_FLAG -> {
-               setSpeed(updatedState().speed + 1)
+               setSpeed(updatedState().speed + 0.05f)
             }
 
             ControllerPacket.LB_FLAG -> {
-               setSpeed(updatedState().speed - 1)
+               setSpeed(updatedState().speed - 0.05f)
             }
 
             ControllerPacket.BACK_FLAG -> {
@@ -769,6 +766,10 @@ private fun GamepadControl(
                toggleFunction(2, !updatedState().activeFunctions.contains(2))
             }
 
+            ControllerPacket.A_FLAG -> {
+               toggleFunction(3, !updatedState().activeFunctions.contains(2))
+            }
+
             ControllerPacket.LEFT_FLAG -> {
                setDirection(false)
             }
@@ -779,11 +780,6 @@ private fun GamepadControl(
          }
       },
       onButtonReleased = {
-         when (it) {
-            ControllerPacket.A_FLAG -> {
-               aPressed = false
-            }
-         }
       },
       onControllerDisconnected = {
          setSpeed(0f)
