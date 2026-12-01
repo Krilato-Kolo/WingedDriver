@@ -147,7 +147,7 @@ private fun ScheduleContent(schedule: List<TrainSchedule>, expanded: Boolean = f
                "${stop.from.formatTime()} - ${stop.to.formatTime()}"
             }
 
-            Text(text, fontSize = 20.sp, color = textColor)
+            Text(text, fontSize = 24.sp, color = textColor)
          }
       }
    }
@@ -158,7 +158,7 @@ private fun LocalTime?.formatTime(): String {
 }
 
 private val TIME_FORMAT = LocalTime.Format {
-   hour(); char(':'); minute(); char(':'); second()
+   hour(); char(':'); minute()
 }
 
 @Preview
